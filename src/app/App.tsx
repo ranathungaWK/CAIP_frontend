@@ -12,7 +12,7 @@ import { Dashboard } from "./components/dashboard/Dashboard";
 import { ProjectDashboard, ProjectTab } from "./components/project/ProjectDashboard";
 import { SettingsPage } from "./components/settings/SettingsPage";
 import { LandingPage } from "./components/home/LandingPage";
-import { Project } from "./data/mockData";
+import { Project, ProjectStatus } from "./data/mockData";
 import { fetchApi } from "./utils/api";
 
 interface AuthUser {
@@ -63,17 +63,33 @@ export default function App() {
           if (Array.isArray(data)) {
             // Map backend snake_case to frontend camelCase if needed,
             // assuming DRF returns created_at etc, map to frontend Project shape
-            const fetchedProjects = data.map((p: any) => ({
-              ...p,
-              createdAt: p.created_at,
-              status: "not_started",
-              repositories: p.repository_data || [],
-              businessContext: p.business_context,
-              goals: p.goals,
-              constraints: p.constraints,
-              compliance: p.compliance,
-              availability: p.availability
-            }));
+            const fetchedProjects = data.map((p: any) => {
+              const repos = p.repository_data || [];
+              let status: ProjectStatus = "not_started";
+              
+              if (repos.length > 0) {
+                const statuses = repos.map((r: any) => r.status);
+                if (statuses.some((s: string) => s === "analyzing")) {
+                  status = "analyzing";
+                } else if (statuses.some((s: string) => s === "done")) {
+                  status = "done";
+                } else if (statuses.some((s: string) => s === "failed")) {
+                  status = "failed";
+                }
+              }
+
+              return {
+                ...p,
+                createdAt: p.created_at,
+                status,
+                repositories: repos,
+                businessContext: p.business_context,
+                goals: p.goals,
+                constraints: p.constraints,
+                compliance: p.compliance,
+                availability: p.availability
+              };
+            });
             setProjects(fetchedProjects);
 
             const params = new URLSearchParams(window.location.search);
@@ -127,8 +143,8 @@ export default function App() {
   const activeTab: ProjectTab = 
     page === "project-inputs" ? "inputs" :
     page === "project-repositories" ? "repositories" :
-    page === "project-knowledge" ? "knowledge" :
     page === "project-analysis" ? "analysis" :
+    page === "project-knowledge" ? "knowledge" :
     "results";
 
   // ── Handlers ──────────────────────────────────────────────────────────────
@@ -141,7 +157,7 @@ export default function App() {
     setPage(targetPage);
   };
 
-  const openProject = (project: Project, tab: "project-inputs" | "project-repositories" | "project-knowledge" | "project-analysis" | "project-results") => {
+  const openProject = (project: Project, tab: "project-inputs" | "project-repositories" | "project-analysis" | "project-knowledge" | "project-results") => {
     // Sync active project with current projects list
     const latest = projects.find((p) => p.id === project.id) ?? project;
     setActiveProject(latest);
@@ -199,8 +215,8 @@ export default function App() {
     setPage(
       tab === "inputs" ? "project-inputs" :
       tab === "repositories" ? "project-repositories" :
-      tab === "knowledge" ? "project-knowledge" :
       tab === "analysis" ? "project-analysis" :
+      tab === "knowledge" ? "project-knowledge" :
       "project-results"
     );
   };

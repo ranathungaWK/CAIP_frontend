@@ -16,15 +16,17 @@ interface RepositoriesTabProps {
 
 function StatusChip({ status }: { status: RepoStatus }) {
   const cfg = {
-    idle: { label: "Not connected", color: "#71717a", icon: <Clock size={11} /> },
-    ready: { label: "Ready", color: "#22c55e", icon: <CheckCircle2 size={11} /> },
-    analyzing: { label: "Analyzing", color: "#f59e0b", icon: <Loader2 size={11} className="animate-spin" /> },
-    done: { label: "Done", color: "#6366f1", icon: <CheckCircle2 size={11} /> },
-    failed: { label: "Failed", color: "#ef4444", icon: <AlertCircle size={11} /> },
-  }[status];
+    idle: { label: "Not connected", color: "text-zinc-500 dark:text-zinc-400", bg: "bg-zinc-500/10", border: "border-zinc-500/20", icon: <Clock size={11} /> },
+    ready: { label: "Ready", color: "text-emerald-500", bg: "bg-emerald-500/10", border: "border-emerald-500/20", icon: <CheckCircle2 size={11} /> },
+    analyzing: { label: "Analyzing", color: "text-amber-500", bg: "bg-amber-500/10", border: "border-amber-500/20", icon: <Loader2 size={11} className="animate-spin" /> },
+    done: { label: "Done", color: "text-indigo-500", bg: "bg-indigo-500/10", border: "border-indigo-500/20", icon: <CheckCircle2 size={11} /> },
+    failed: { label: "Failed", color: "text-rose-500", bg: "bg-rose-500/10", border: "border-rose-500/20", icon: <AlertCircle size={11} /> },
+  }[status] || { label: "Not connected", color: "text-zinc-500", bg: "bg-zinc-500/10", border: "border-zinc-500/20", icon: <Clock size={11} /> };
+
   return (
-    <span className="flex items-center gap-1" style={{ fontSize: 12, color: cfg.color, fontWeight: 500 }}>
-      {cfg.icon} {cfg.label}
+    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cfg.bg} ${cfg.color} ${cfg.border}`}>
+      <span className="shrink-0">{cfg.icon}</span>
+      <span>{cfg.label}</span>
     </span>
   );
 }
@@ -61,7 +63,6 @@ export function RepositoriesTab({ projectId, repositories, projectStatus, onAddR
       }
       setShowWizard(true);
       setWizardStep(3);
-      // Clean up URL without reloading
       window.history.replaceState({}, '', window.location.pathname);
     }
   }, []);
@@ -70,14 +71,14 @@ export function RepositoriesTab({ projectId, repositories, projectStatus, onAddR
   const canAnalyze = readyCount > 0 && projectStatus !== "analyzing";
 
   return (
-    <div className="px-8 py-8 max-w-4xl mx-auto">
+    <div className="px-8 py-8 max-w-5xl mx-auto bg-[var(--background)] transition-colors duration-200">
       {/* Header */}
-      <div className="flex items-start justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--foreground)", letterSpacing: "-0.02em" }}>
+          <h2 className="text-lg font-bold tracking-tight text-[var(--foreground)]">
             Repositories
           </h2>
-          <p style={{ fontSize: 13, color: "var(--muted-foreground)", marginTop: 3 }}>
+          <p className="text-xs text-[var(--muted-foreground)] mt-1">
             Connect source code repositories to include in the architecture analysis.
           </p>
         </div>
@@ -85,16 +86,20 @@ export function RepositoriesTab({ projectId, repositories, projectStatus, onAddR
           <button
             onClick={handleSave}
             disabled={saving || repositories.length === 0}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg cursor-pointer transition-colors"
-            style={{ fontSize: 13, fontWeight: 500, background: repositories.length === 0 ? "var(--muted)" : "#6366f1", color: repositories.length === 0 ? "var(--muted-foreground)" : "white", opacity: saving ? 0.7 : 1 }}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl cursor-pointer transition-all duration-200 text-xs font-semibold"
+            style={{ 
+              background: repositories.length === 0 ? "var(--muted)" : "#6366f1", 
+              color: repositories.length === 0 ? "var(--muted-foreground)" : "white", 
+              opacity: saving ? 0.7 : 1 
+            }}
           >
             {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
             {saving ? "Saving..." : "Save Configuration"}
           </button>
           <button
             onClick={() => { setShowWizard(true); setWizardStep(1); }}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg cursor-pointer transition-colors border hover:bg-[var(--accent)]"
-            style={{ fontSize: 13, fontWeight: 500, borderColor: "var(--border)", color: "var(--foreground)" }}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl cursor-pointer transition-all duration-200 border bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold"
+            style={{ borderColor: "var(--border)", color: "var(--foreground)" }}
           >
             <Plus size={14} /> Add repository
           </button>
@@ -104,30 +109,29 @@ export function RepositoriesTab({ projectId, repositories, projectStatus, onAddR
       {/* Analysis CTA */}
       {repositories.length > 0 && (
         <div
-          className="flex items-center justify-between px-5 py-4 rounded-xl border mb-6"
+          className="flex items-center justify-between px-6 py-5 rounded-2xl border mb-6 transition-all shadow-sm"
           style={{
-            borderColor: canAnalyze ? "rgba(99,102,241,0.3)" : "var(--border)",
-            background: canAnalyze ? "rgba(99,102,241,0.04)" : "var(--card)",
+            borderColor: canAnalyze ? "rgba(99,102,241,0.2)" : "var(--border)",
+            background: canAnalyze ? "rgba(99,102,241,0.03)" : "var(--card)",
           }}
         >
           <div>
-            <p style={{ fontSize: 14, fontWeight: 600, color: "var(--foreground)" }}>
+            <p className="text-sm font-bold text-[var(--foreground)]">
               Repository Analysis
             </p>
-            <p style={{ fontSize: 12, color: "var(--muted-foreground)", marginTop: 2 }}>
-              {readyCount} of {repositories.length} {repositories.length === 1 ? "repository" : "repositories"} ready
+            <p className="text-xs text-[var(--muted-foreground)] mt-1">
+              {readyCount} of {repositories.length} {repositories.length === 1 ? "repository" : "repositories"} ready to analyze
             </p>
           </div>
           <button
             onClick={onRunAnalysis}
             disabled={!canAnalyze}
-            className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg cursor-pointer transition-colors"
+            className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200"
             style={{
-              fontSize: 13,
-              fontWeight: 500,
               background: canAnalyze ? "#6366f1" : "var(--muted)",
               color: canAnalyze ? "white" : "var(--muted-foreground)",
               cursor: canAnalyze ? "pointer" : "not-allowed",
+              boxShadow: canAnalyze ? "0 4px 12px rgba(99, 102, 241, 0.15)" : "none",
             }}
           >
             <Play size={13} /> Analyze project
@@ -138,111 +142,111 @@ export function RepositoriesTab({ projectId, repositories, projectStatus, onAddR
       {/* Repo list */}
       {repositories.length === 0 ? (
         <div
-          className="flex flex-col items-center justify-center py-20 rounded-xl border-2 border-dashed"
+          className="flex flex-col items-center justify-center py-20 rounded-2xl border-2 border-dashed"
           style={{ borderColor: "var(--border)" }}
         >
           <GitBranch size={32} style={{ color: "var(--muted-foreground)", opacity: 0.4 }} className="mb-3" />
-          <p style={{ fontSize: 15, fontWeight: 600, color: "var(--foreground)" }}>No repositories</p>
-          <p style={{ fontSize: 13, color: "var(--muted-foreground)", marginTop: 4, marginBottom: 20 }}>
+          <p className="text-sm font-bold text-[var(--foreground)]">No repositories</p>
+          <p className="text-xs text-[var(--muted-foreground)] mt-2 mb-6">
             Add repositories to begin the architecture analysis.
           </p>
           <button
             onClick={() => { setShowWizard(true); setWizardStep(1); }}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg cursor-pointer"
-            style={{ fontSize: 13, fontWeight: 500, background: "#6366f1", color: "white" }}
+            className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#6366f1] text-white text-xs font-semibold hover:bg-[#5053e3] cursor-pointer"
           >
             <Plus size={13} /> Add repository
           </button>
         </div>
       ) : (
-        <div className="rounded-xl border overflow-hidden" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
+        <div className="rounded-2xl border overflow-hidden shadow-sm bg-[var(--card)]" style={{ borderColor: "var(--border)" }}>
           {/* Table header */}
           <div
-            className="grid px-5 py-2.5 border-b"
+            className="grid px-6 py-3 border-b text-[10px] font-bold uppercase tracking-wider bg-[var(--accent)]/30"
             style={{
-              gridTemplateColumns: "1fr 100px 80px 120px 80px 80px",
+              gridTemplateColumns: "1.5fr 100px 100px 140px 100px 110px",
               borderColor: "var(--border)",
-              background: "var(--input-background)",
             }}
           >
             {["Repository", "Provider", "Branch", "Last analyzed", "Language", "Status"].map((h) => (
-              <span key={h} style={{ fontSize: 11, fontWeight: 500, color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+              <span key={h} className="text-[var(--muted-foreground)]">
                 {h}
               </span>
             ))}
           </div>
 
+          {/* Table rows */}
           {repositories.map((repo, i) => (
             <div
               key={repo.id}
-              className="group grid items-center px-5 py-3.5 hover:bg-[var(--accent)] transition-colors"
+              className="group grid items-center px-6 py-4 hover:bg-[var(--accent)]/30 transition-colors"
               style={{
-                gridTemplateColumns: "1fr 100px 80px 120px 80px 80px",
+                gridTemplateColumns: "1.5fr 100px 100px 140px 100px 110px",
                 borderBottom: i < repositories.length - 1 ? "1px solid var(--border)" : "none",
               }}
             >
               {/* Name */}
               <div className="flex flex-col justify-center min-w-0 pr-4">
                 <div className="flex items-center gap-2 min-w-0">
-                  <Github size={13} style={{ color: "var(--muted-foreground)", flexShrink: 0 }} />
+                  <Github size={14} className="text-[var(--muted-foreground)] flex-shrink-0" />
                   <span
-                    className="truncate"
-                    style={{ fontSize: 13, fontWeight: 500, color: "var(--foreground)", fontFamily: "var(--font-mono)" }}
+                    className="truncate text-sm font-semibold text-[var(--foreground)] font-mono hover:text-[#6366f1] transition-colors"
                   >
                     {repo.name}
                   </span>
                 </div>
                 {repo.purpose && (
-                  <span className="truncate mt-1 pl-5" style={{ fontSize: 11, color: "var(--muted-foreground)" }}>
+                  <span className="truncate mt-1 pl-6 text-xs text-[var(--muted-foreground)]">
                     {repo.purpose}
                   </span>
                 )}
               </div>
 
               {/* Provider */}
-              <span style={{ fontSize: 12, color: "var(--muted-foreground)", textTransform: "capitalize" }}>
+              <span className="text-xs text-[var(--muted-foreground)] font-medium capitalize">
                 {repo.provider}
               </span>
 
               {/* Branch */}
               <div className="flex items-center gap-1">
-                <GitBranch size={11} style={{ color: "var(--muted-foreground)" }} />
-                <span style={{ fontSize: 12, color: "var(--muted-foreground)", fontFamily: "var(--font-mono)" }}>
+                <GitBranch size={12} className="text-[var(--muted-foreground)] animate-pulse" />
+                <span className="text-xs text-[var(--muted-foreground)] font-mono">
                   {repo.branch}
                 </span>
               </div>
 
               {/* Last analyzed */}
-              <span style={{ fontSize: 12, color: "var(--muted-foreground)" }}>
+              <span className="text-xs text-[var(--muted-foreground)]">
                 {repo.lastAnalyzed ? formatRelativeTime(repo.lastAnalyzed) : "Never"}
               </span>
 
               {/* Language */}
-              <div className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full shrink-0" style={{ background: LANG_DOT_COLOR[repo.language] ?? "#94a3b8" }} />
-                <span style={{ fontSize: 12, color: "var(--muted-foreground)" }}>{repo.language}</span>
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full shrink-0 shadow-sm" style={{ background: LANG_DOT_COLOR[repo.language] ?? "#94a3b8" }} />
+                <span className="text-xs font-semibold text-[var(--muted-foreground)]">{repo.language}</span>
               </div>
 
               {/* Status + delete */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <StatusChip status={repo.status} />
-                {deleteConfirm === repo.id ? (
-                  <button
-                    onClick={() => { onDeleteRepo(repo.id); setDeleteConfirm(null); }}
-                    className="px-1.5 py-0.5 rounded text-xs cursor-pointer"
-                    style={{ background: "var(--destructive)", color: "var(--destructive-foreground)", fontSize: 10 }}
-                  >
-                    Confirm
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => { setDeleteConfirm(repo.id); setTimeout(() => setDeleteConfirm(null), 3000); }}
-                    className="opacity-0 group-hover:opacity-100 cursor-pointer p-1 rounded hover:bg-[var(--muted)] transition-all"
-                    title="Remove"
-                  >
-                    <Trash2 size={12} style={{ color: "var(--muted-foreground)" }} />
-                  </button>
-                )}
+                <div className="w-16 flex justify-end">
+                  {deleteConfirm === repo.id ? (
+                    <button
+                      onClick={() => { onDeleteRepo(repo.id); setDeleteConfirm(null); }}
+                      className="px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-all shadow-sm"
+                      style={{ background: "var(--destructive)", color: "var(--destructive-foreground)" }}
+                    >
+                      Confirm
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => { setDeleteConfirm(repo.id); setTimeout(() => setDeleteConfirm(null), 3000); }}
+                      className="opacity-0 group-hover:opacity-100 cursor-pointer p-1 rounded-lg hover:bg-[var(--accent)] text-zinc-400 hover:text-red-500 transition-all"
+                      title="Remove"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           ))}
